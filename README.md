@@ -98,7 +98,7 @@ sequenceDiagram
     Note over N: Linux kernel starts
     N->>W: GET /iso/ubuntu-server.iso (2.9 GB, loaded into RAM)
     N->>W: GET /autoinstall/node02/user-data + meta-data
-    Note over N: Unattended install, reboot, boot from local disk
+    Note over N: Unattended install, power off, then boots from local disk
     P->>W: GET /sd/targets.json (every 30 s)
     P->>N: Scrape 192.168.50.12:9100/metrics
 ```
@@ -135,6 +135,11 @@ locale, keyboard, user, SSH server, disk layout and extra packages.
   Ubuntu's default LVM layout leaves about half of it unallocated.
 - `prometheus-node-exporter` is installed, so every node can be
   monitored from its first boot.
+- `shutdown: poweroff` ends the install with the VM switched off. A
+  reboot could PXE boot the node straight into another install when its
+  boot order is "network first", which the
+  [Redfish BMC lab](https://github.com/AYZBTR/redfish-bmc-lab) sets for
+  remote reinstalls.
 - The password is stored as a SHA-512 hash. The repository holds the
   placeholder `__PASSWORD_HASH__`. Generate a real hash on the server
   with `openssl passwd -6`.

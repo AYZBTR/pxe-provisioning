@@ -17,4 +17,4 @@ autoinstall:
       sizing-policy: all
   packages:
     - prometheus-node-exporter
-  shutdown: reboot
+  shutdown: poweroff
