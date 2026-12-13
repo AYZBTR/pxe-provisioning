@@ -146,6 +146,12 @@ uses HTTP service discovery to read the target list from pxe-server
 (see `monitoring/prometheus-pxe-nodes.yml`). Each target carries a
 `hostname` label taken from the registration.
 
+`monitoring/pxe-nodes-dashboard.json` is a Grafana dashboard for these
+nodes: status, uptime, root filesystem size, CPU, memory, disk and network,
+one line per hostname. Import it in Grafana under Dashboards, New, Import.
+
+![Grafana dashboard for the provisioned nodes](docs/screenshots/grafana-pxe-nodes.png)
+
 Windows needs a route to reach the isolated network through pxe-server
 (run once, in an administrator PowerShell):
 
