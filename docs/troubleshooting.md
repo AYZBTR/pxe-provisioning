@@ -112,6 +112,32 @@ Windows and Docker can reach the nodes directly. Prometheus needs this:
 route -p add 192.168.50.0 mask 255.255.255.0 192.168.79.10
 ```
 
+## 8. pxe-server's address changed on its own
+
+**Symptom:** pxe-server was `192.168.79.130` during installation and
+`192.168.79.131` afterwards. Everything that points at it (the Windows
+route, the Prometheus URL, SSH commands) breaks when that happens.
+
+**Cause:** ens33 got its address from VMware's DHCP server, which can hand
+out a different one at any time. It also hands out addresses from `.128`
+upwards, so another VM could be given the same one.
+
+**Fix:** A fixed address outside VMware's DHCP pool, set with netplan
+(`netplan/00-installer-config.yaml`): `192.168.79.10`, gateway and DNS
+`192.168.79.2`. Applied from the VM console with:
+
+```
+sudo netplan generate    # no output means the file is valid
+sudo netplan try         # rolls back after 120 s unless you press Enter
+```
+
+`netplan try` is the safe way to change a server's network: a mistake
+can't lock you out, because it undoes itself. It is run from the console,
+not over SSH, because the SSH session dies the moment the address changes.
+
+After the change, the Windows route and the Prometheus URL were updated
+to `.10`.
+
 ## Useful commands
 
 | Command | Where | Shows |
