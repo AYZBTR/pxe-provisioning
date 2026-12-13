@@ -3,5 +3,5 @@
 # 30 seconds, so nodes registered with add-node appear without a restart.
   - job_name: pxe-nodes
     http_sd_configs:
-      - url: http://192.168.79.131/sd/targets.json
+      - url: http://192.168.79.10/sd/targets.json
         refresh_interval: 30s

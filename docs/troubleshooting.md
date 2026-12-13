@@ -102,14 +102,14 @@ so Windows has no path there.
 **Fix, option 1:** use pxe-server as a jump host (bastion):
 
 ```
-ssh -J ayzbtr@192.168.79.131 ayzbtr@192.168.50.12
+ssh -J ayzbtr@192.168.79.10 ayzbtr@192.168.50.12
 ```
 
 **Fix, option 2:** add a route on Windows (administrator PowerShell), so
 Windows and Docker can reach the nodes directly. Prometheus needs this:
 
 ```
-route -p add 192.168.50.0 mask 255.255.255.0 192.168.79.131
+route -p add 192.168.50.0 mask 255.255.255.0 192.168.79.10
 ```
 
 ## Useful commands

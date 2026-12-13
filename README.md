@@ -40,13 +40,13 @@ taken from the registration:
 ```
  Windows host
  ├─ Docker: Prometheus + Grafana (from the dc-monitoring lab)
- └─ route 192.168.50.0/24 via 192.168.79.131
+ └─ route 192.168.50.0/24 via 192.168.79.10
         │
         │ VMnet8 (VMware NAT, 192.168.79.0/24, internet)
         │
  ┌──────┴──────────────────────────┐
  │ pxe-server   Ubuntu Server LTS  │
- │  ens33  192.168.79.131 (NAT)    │
+ │  ens33  192.168.79.10 (NAT)     │
  │  ens34  192.168.50.1  (pxenet)  │
  └──────┬──────────────────────────┘
         │
@@ -150,7 +150,7 @@ Windows needs a route to reach the isolated network through pxe-server
 (run once, in an administrator PowerShell):
 
 ```
-route -p add 192.168.50.0 mask 255.255.255.0 192.168.79.131
+route -p add 192.168.50.0 mask 255.255.255.0 192.168.79.10
 ```
 
 ## Repository layout
@@ -160,6 +160,7 @@ autoinstall/user-data.template   installer answers (hostname and hash are placeh
 dnsmasq/pxe.conf                 DHCP + TFTP config     -> /etc/dnsmasq.d/
 tftp/default                     boot menu              -> /srv/tftp/pxelinux.cfg/
 nftables/nftables.conf           NAT for pxenet         -> /etc/
+netplan/00-installer-config.yaml fixed IPs for pxe-server -> /etc/netplan/
 scripts/add-node                 register a server      -> /usr/local/sbin/
 scripts/update-targets           Prometheus target list -> /usr/local/sbin/
 monitoring/                      Prometheus job for the monitoring lab
@@ -168,8 +169,10 @@ docs/troubleshooting.md          problems hit while building this, and fixes
 
 ## Building pxe-server
 
-On a fresh Ubuntu Server VM with `ens34` set to `192.168.50.1/24` and no
-gateway:
+On a fresh Ubuntu Server VM, first give it fixed addresses with
+`netplan/00-installer-config.yaml` (copy it to `/etc/netplan/`,
+`sudo chmod 600` it, then run `sudo netplan try` from the VM console, not
+over SSH). Then:
 
 ```
 sudo apt install -y dnsmasq pxelinux syslinux-common nginx nftables
@@ -232,5 +235,6 @@ Every problem hit while building this lab, with its cause and fix, is in
 - **Plain HTTP.** Anyone on pxenet can read the autoinstall files,
   including the password hash. SSH keys instead of a password would
   reduce what is exposed.
-- **pxe-server's NAT address comes from VMware's DHCP.** If it changes,
-  the Windows route and the Prometheus URL need updating.
+- **Lab addressing.** pxe-server uses a fixed address (`192.168.79.10`) on
+  VMware's NAT network, chosen outside VMware's DHCP pool. If the NAT
+  subnet ever changes, the Windows route and the Prometheus URL change too.
