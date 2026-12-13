@@ -23,6 +23,16 @@ Then power it on. About 15 minutes later it is a running Ubuntu server named
 `node02` at `192.168.50.12`, with SSH and node_exporter, showing as UP in
 Prometheus. Nobody touches it after pressing the power button.
 
+**node02 after its unattended install:** correct hostname, reserved IP, and
+the whole 25 GB disk in use.
+
+![node02 logged in over SSH after provisioning](docs/screenshots/node02-login.png)
+
+**Both provisioned nodes found by Prometheus**, with the `hostname` label
+taken from the registration:
+
+![Prometheus target health with pxe-nodes 2/2 up](docs/screenshots/prometheus-targets.png)
+
 ## Lab layout
 
 ```
@@ -90,6 +100,16 @@ sequenceDiagram
     P->>W: GET /sd/targets.json (every 30 s)
     P->>N: Scrape 192.168.50.12:9100/metrics
 ```
+
+The boot menu that unregistered machines see. The default is the local
+disk, so a machine that reboots never wipes itself by accident:
+
+![PXE Lab Boot Menu on a blank node](docs/screenshots/boot-menu.png)
+
+The unattended installer at work: bootloader written, node_exporter and
+OpenSSH installed, security updates running.
+
+![Autoinstall log](docs/screenshots/autoinstall-log.png)
 
 ## What add-node creates
 
@@ -193,6 +213,8 @@ Every problem hit while building this lab, with its cause and fix, is in
 - A network-booted installer kernel panicked with
   *"System is deadlocked on memory"*: the live installer loads the whole
   ISO into RAM.
+
+  ![Kernel panic: System is deadlocked on memory](docs/screenshots/kernel-panic.png)
 - A 25 GB disk produced a 9.75 GB root filesystem. Grown live with
   `lvextend -r`, then fixed in the template.
 - One invalid line in a config file stopped dnsmasq, and with it DHCP for
