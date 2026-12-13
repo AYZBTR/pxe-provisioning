@@ -1,0 +1,21 @@
+DEFAULT menu.c32
+PROMPT 0
+TIMEOUT 100
+MENU TITLE PXE Lab Boot Menu
+
+LABEL local
+  MENU LABEL Boot from local disk
+  MENU DEFAULT
+  LOCALBOOT 0
+
+LABEL install
+  MENU LABEL Install Ubuntu Server (manual)
+  KERNEL ubuntu/vmlinuz
+  INITRD ubuntu/initrd
+  APPEND root=/dev/ram0 ramdisk_size=1500000 ip=dhcp url=http://192.168.50.1/iso/ubuntu-server.iso cloud-config-url=/dev/null
+
+LABEL autoinstall
+  MENU LABEL Install Ubuntu Server (AUTOMATIC, wipes disk)
+  KERNEL ubuntu/vmlinuz
+  INITRD ubuntu/initrd
+  APPEND root=/dev/ram0 ramdisk_size=1500000 ip=dhcp url=http://192.168.50.1/iso/ubuntu-server.iso cloud-config-url=/dev/null autoinstall ds=nocloud-net;s=http://192.168.50.1/autoinstall/

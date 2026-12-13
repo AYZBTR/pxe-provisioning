@@ -1,0 +1,18 @@
+#!/bin/bash
+# Rebuild the Prometheus target list from every registered node.
+set -euo pipefail
+OUT=/var/www/html/sd/targets.json
+mkdir -p "$(dirname "$OUT")"
+entries=()
+for f in /etc/dnsmasq.d/node-*.conf; do
+  [ -e "$f" ] || continue
+  IFS=, read -r _mac name ip < <(sed 's/^dhcp-host=//' "$f")
+  entries+=("  {\"targets\": [\"$ip:9100\"], \"labels\": {\"hostname\": \"$name\"}}")
+done
+{
+  echo "["
+  ( IFS=$'\n'; echo "${entries[*]}" ) | sed '$!s/$/,/'
+  echo "]"
+} > "$OUT.tmp"
+mv "$OUT.tmp" "$OUT"
+echo "Wrote ${#entries[@]} node(s) to $OUT"

@@ -1,0 +1,2 @@
+# Keep Linux line endings, so the shell scripts still run after a Windows checkout
+* text=auto eol=lf

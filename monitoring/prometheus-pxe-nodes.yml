@@ -1,0 +1,7 @@
+# Add this job under scrape_configs in the monitoring lab's prometheus.yml
+# (github.com/AYZBTR/dc-monitoring). Prometheus re-reads the list every
+# 30 seconds, so nodes registered with add-node appear without a restart.
+  - job_name: pxe-nodes
+    http_sd_configs:
+      - url: http://192.168.79.131/sd/targets.json
+        refresh_interval: 30s

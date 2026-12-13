@@ -1,0 +1,5 @@
+# Installer images are large and downloadable
+*.iso
+# Never commit a real password hash
+user-data
+!autoinstall/user-data.template

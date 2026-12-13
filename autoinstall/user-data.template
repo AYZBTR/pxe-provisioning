@@ -1,0 +1,20 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: fi
+  identity:
+    hostname: __HOSTNAME__
+    username: ayzbtr
+    password: "__PASSWORD_HASH__"   # generate with: openssl passwd -6
+  ssh:
+    install-server: true
+    allow-pw: true
+  storage:
+    layout:
+      name: lvm
+      sizing-policy: all
+  packages:
+    - prometheus-node-exporter
+  shutdown: reboot

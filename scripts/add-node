@@ -1,0 +1,39 @@
+#!/bin/bash
+# Register a new server for automatic PXE installation.
+# Usage:   sudo add-node <hostname> <mac> <ip>
+# Example: sudo add-node node02 00:0c:29:aa:bb:cc 192.168.50.12
+set -euo pipefail
+
+if [ $# -ne 3 ]; then
+  echo "Usage: sudo add-node <hostname> <mac> <ip>"
+  exit 1
+fi
+
+NAME="$1"
+MAC="${2,,}"            # lowercase
+IP="$3"
+SERVER="192.168.50.1"
+WWW="/var/www/html/autoinstall"
+TFTP="/srv/tftp/pxelinux.cfg"
+
+# 1. Autoinstall answers for this node, from the template
+mkdir -p "$WWW/$NAME"
+sed "s/__HOSTNAME__/$NAME/" "$WWW/user-data.template" > "$WWW/$NAME/user-data"
+touch "$WWW/$NAME/meta-data" "$WWW/$NAME/vendor-data"
+
+# 2. Reserved IP and hostname in DHCP
+echo "dhcp-host=$MAC,$NAME,$IP" > "/etc/dnsmasq.d/node-$NAME.conf"
+
+# 3. Boot config that only this MAC sees (PXELINUX checks 01-<mac> first)
+cat > "$TFTP/01-${MAC//:/-}" <<EOF
+DEFAULT autoinstall
+PROMPT 0
+LABEL autoinstall
+  KERNEL ubuntu/vmlinuz
+  INITRD ubuntu/initrd
+  APPEND root=/dev/ram0 ramdisk_size=1500000 ip=dhcp url=http://$SERVER/iso/ubuntu-server.iso cloud-config-url=/dev/null autoinstall ds=nocloud-net;s=http://$SERVER/autoinstall/$NAME/
+EOF
+
+systemctl restart dnsmasq
+/usr/local/sbin/update-targets
+echo "Registered $NAME ($MAC) -> $IP"
