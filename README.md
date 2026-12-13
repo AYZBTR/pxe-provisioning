@@ -11,6 +11,8 @@ virtual hardware.
 > All servers here are virtual machines. The boot chain (DHCP, TFTP,
 > bootloader, kernel, installer) is the same one used for physical servers.
 
+New to PXE? Start with **[the project in plain language](docs/explained.md)**.
+
 ## What it does
 
 Register a server by its MAC address before it is powered on:
